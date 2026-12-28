@@ -6,7 +6,7 @@ import {
   ShieldCheck, Activity, GraduationCap
 } from 'lucide-react';
 
-// --- Cloud AI Service (Groq Llama3) ---
+// --- Cloud AI Service (Groq, Llama 3.3 70B) ---
 const callLocalAI = async (prompt, systemInstruction = "") => {
   const response = await fetch("/api/groq", {
     method: "POST",
@@ -19,12 +19,10 @@ const callLocalAI = async (prompt, systemInstruction = "") => {
     })
   });
 
-  const data = await response.json();
-
-  console.log("API RESPONSE:", data); // important
+  const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error("AI service unavailable");
+    throw new Error(data.error || "The AI service is unavailable. Please try again.");
   }
 
   return data.text;
@@ -120,8 +118,7 @@ const ToolView = ({ title, icon: Icon, onSubmit, placeholder, label }) => {
       const res = await onSubmit(input);
       setResult(res);
     } catch (e) {
-      console.error(e);
-      setResult("System Error: AI engine unreachable. Please try again.");
+      setResult(`Error: ${e.message}`);
     } finally {
       setLoading(false);
     }
@@ -173,7 +170,7 @@ const ScriptGenerationView = () => {
       const res = await callLocalAI(combinedPrompt, "Synthesize a professional cold-outreach script and multi-touch email sequence using the provided product details and user role.");
       setResult(res);
     } catch (e) {
-      setResult("System Error: Local intelligence node is unreachable.");
+      setResult(`Error: ${e.message}`);
     } finally {
       setLoading(false);
     }
